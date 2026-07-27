@@ -9,6 +9,7 @@ export async function updateUser(file: string, formData: FormData) {
  // const file = formData.get("file") as string;
   const supervisor = formData.get("supervisor") as string;
   const site = formData.get("site") as string;
+  const email = formData.get("email") as string;
 
   if (!name  || !supervisor || !site) {
     throw new Error("Todos los campos son obligatorios.");
@@ -17,7 +18,7 @@ export async function updateUser(file: string, formData: FormData) {
   try {
     await sql`
       UPDATE "Users"
-      SET name = ${name}, supervisor = ${supervisor}, site = ${site}
+      SET name = ${name}, supervisor = ${supervisor}, site = ${site}, email = ${email || null}
       WHERE file = ${file}
     `;
     revalidatePath("/admin/users");

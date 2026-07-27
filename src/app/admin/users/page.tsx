@@ -3,10 +3,8 @@
 import { sql } from "@vercel/postgres";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { loginAuth } from "@/pages/api/auth/[...nextauth]";
-import { Box, IconButton, Container } from "@mui/material";
-import AddCircleIcon from '@mui/icons-material/AddCircle';
+import { Box,  Container } from "@mui/material";
 import Searchbar, { type User } from "@/components/Searchbar";
 import Logout from "@/components/Logout";
 
@@ -74,11 +72,6 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
             flexWrap: "wrap"
           }}
         >
-          <Link href="/admin/users/newUser">
-            <IconButton size="large">
-              <AddCircleIcon fontSize="large" color="primary" />
-            </IconButton>
-          </Link>
           <Logout />
         </Box>
       </Box>

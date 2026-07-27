@@ -21,6 +21,7 @@ interface User {
   dni: string;
   supervisor: string;
   site: string;
+  email?: string;
 }
 export default function EditUserForm({
   user,
@@ -159,6 +160,13 @@ export default function EditUserForm({
             required
             error={Boolean(fieldErrors.site)}
             helperText={fieldErrors.site}
+            fullWidth
+          />
+          <TextField
+            name="email"
+            label="Correo para notificaciones (opcional)"
+            defaultValue={user.email ?? ""}
+            helperText="Solo completar si este usuario es supervisor/a de otros usuarios."
             fullWidth
           />
 

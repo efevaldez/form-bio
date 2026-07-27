@@ -9,6 +9,7 @@ export async function createUser(formData: FormData) {
   const file = formData.get("file") as string;
   const dni = formData.get("dni") as string;
   const supervisor = formData.get("supervisor") as string;
+  const email = formData.get("email") as string;
   const siteRaw = formData.get("site") as string;
 
     const site = parseInt(siteRaw, 10);
@@ -27,8 +28,8 @@ export async function createUser(formData: FormData) {
 
   try {
     await sql`
-      INSERT INTO "Users" (name, file, dni, supervisor, site)
-      VALUES (${name}, ${file}, ${dni}, ${supervisor}, ${site})
+      INSERT INTO "Users" (name, file, dni, supervisor, site, email)
+      VALUES (${name}, ${file}, ${dni}, ${supervisor}, ${site}, ${email || null})
     `;
 
    

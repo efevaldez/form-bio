@@ -10,6 +10,7 @@ interface User {
   dni: string;
   supervisor: string;
   site: string;
+  email?: string;
 }
 export default async function EditUserPage({ params }: { params: { id: string } }) {
     const { id } = await params;

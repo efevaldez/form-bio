@@ -35,6 +35,7 @@ export default function UserForm({
     file: '',
     dni: '',
     site: '',
+    email: '',
     supervisor: ''
   });
 
@@ -95,6 +96,9 @@ export default function UserForm({
       fd.append('file', formData.file.replace(/\D/g, ''));
       fd.append('dni', formData.dni.replace(/\D/g, ''));
       fd.append('site', formData.site);
+      if (formData.email.trim()) {
+        fd.append('email', formData.email.trim());
+      }
       fd.append('supervisor', formData.supervisor);
       await createUser(fd);
       setSuccess(true);
