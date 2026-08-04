@@ -4,9 +4,10 @@ import { sql } from "@vercel/postgres";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { loginAuth } from "@/pages/api/auth/[...nextauth]";
-import { Box,  Container } from "@mui/material";
+import { Box, Button, Container } from "@mui/material";
 import Searchbar, { type User } from "@/components/Searchbar";
 import Logout from "@/components/Logout";
+import Link from "next/link";
 
 export default async function AdminUsersPage({ searchParams }: { searchParams: Promise<{ search?: string }> }) {
 
@@ -72,6 +73,11 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
             flexWrap: "wrap"
           }}
         >
+          <Link href="/admin/users/newUser" style={{ textDecoration: "none" }}>
+            <Button variant="contained" color="primary">
+              Crear usuario
+            </Button>
+          </Link>
           <Logout />
         </Box>
       </Box>

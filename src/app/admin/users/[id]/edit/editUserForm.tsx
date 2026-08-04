@@ -85,11 +85,14 @@ export default function EditUserForm({
     setError(null);
     setLoading(true);
     try {
+      console.log("[SUBMIT] Enviando datos de usuario", { file: user.file });
       await updateUser(user.file, formData);
+      console.log("[SUBMIT] Actualización exitosa");
       setSuccess(true);
       setTimeout(() => window.location.assign("/admin/users"), 1500);
-    } catch {
-      setError("Error al actualizar el usuario. Intente nuevamente.");
+    } catch (err) {
+      console.error("[SUBMIT] Error:", err);
+      setError(err instanceof Error ? err.message : "Error al actualizar el usuario. Intente nuevamente.");
     } finally {
       setLoading(false);
     }

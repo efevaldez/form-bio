@@ -205,6 +205,15 @@ export default function UserForm({
         fullWidth
       />
 
+      <TextField
+        name="email"
+        label="Correo para notificaciones (opcional)"
+        value={formData.email}
+        onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+        helperText="Solo completar si este usuario es supervisor/a de otros usuarios."
+        fullWidth
+      />
+
       <FormControl fullWidth required error={Boolean(fieldErrors.supervisor)}>
         <InputLabel id="supervisor-label">Supervisor/a</InputLabel>
         <Select
