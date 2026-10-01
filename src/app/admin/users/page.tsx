@@ -28,7 +28,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
      sup.name as supervisorName,
       sup.email as supervisorEmail
       from "Users" usr 
-       join "Users" sup 
+      left join "Users" sup 
       on usr.supervisor=sup.file 
       where usr.name ilike ${'%' + search + '%'} or usr.file::text ilike ${'%' + search + '%'} or sup.name ilike ${'%' + search + '%'}
       order by usr.name asc
@@ -40,7 +40,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
      sup.name as supervisorName,
       sup.email as supervisorEmail
       from "Users" usr 
-       join "Users" sup 
+      left join "Users" sup 
       on usr.supervisor=sup.file 
       order by usr.name asc
     `;
