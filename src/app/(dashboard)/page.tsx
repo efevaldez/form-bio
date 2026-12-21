@@ -1,18 +1,18 @@
 import Logout from "@/components/Logout";
+import AppHeader from "@/components/AppHeader";
 import { sql } from "@vercel/postgres";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { getEmployeeFile } from "@/server/session";
 import Report from "./Form";
 import { getServerSession } from "next-auth";
 import { loginAuth } from "@/pages/api/auth/[...nextauth]";
-import { Box, Container } from "@mui/material";
+import { Box, Container, Paper, Typography } from "@mui/material";
 
 
 export default async function Dashboard() {
   const session = await getServerSession(loginAuth);
 
-  const hash = (await cookies()).get("hash")?.value;
-  // if (!hash) return redirect("/login");
+  const hash = await getEmployeeFile();
 
   let userName = "";
 
@@ -21,7 +21,7 @@ export default async function Dashboard() {
   }
   else if (hash) {
     const result = await sql`SELECT name FROM "Users" WHERE file = ${hash} LIMIT 1`;
-    
+
     if (result.rows.length > 0) {
       userName = result.rows[0].name;
     } else {
@@ -32,33 +32,31 @@ export default async function Dashboard() {
   }
 
   return (
-    <Container maxWidth="lg">
-      <Box
-        component="main"
-        sx={{
-          py: { xs: 1.5, sm: 2, md: 2.5, lg: 3 },
-          px: { xs: 1, sm: 2 },
-          display: "flex",
-          flexDirection: "column",
-          minHeight: "100vh",
-        }}
-      >
-        <Box
+    <Box sx={{ minHeight: "100dvh", bgcolor: "background.default" }}>
+      <AppHeader subtitle="Reporte de ausencias" actions={<Logout />} />
+
+      <Container component="main" maxWidth="sm" sx={{ py: { xs: 3, sm: 6 }, px: { xs: 2, sm: 3 } }}>
+        <Paper
+          elevation={0}
           sx={{
-            display: "flex",
-            flexDirection: { xs: "column", sm: "row" },
-            justifyContent: { xs: "flex-start", sm: "space-between" },
-            alignItems: { xs: "flex-start", sm: "center" },
-            gap: { xs: 1, sm: 2 },
-            mb: { xs: 2, sm: 3 },
+            mx: 0,
+            p: { xs: 2.5, sm: 4 },
+            borderRadius: 4,
+            border: "1px solid",
+            borderColor: "divider",
+            boxShadow: "0 8px 24px rgba(0,0,0,0.05)",
           }}
         >
-          <h1 style={{ margin: 0, fontSize: "clamp(1.25rem, 5vw, 2rem)" }}>¡Hola {userName}!</h1>
-          <Logout />
-        </Box>
+          <Typography component="h1" variant="h4" sx={{ mb: 0.5 }}>
+            ¡Hola, {userName}!
+          </Typography>
+          <Typography color="text.secondary" sx={{ mb: 3 }}>
+            Elegí el motivo, la fecha de tu ausencia y tocá Enviar:
+          </Typography>
 
-        <Report />
-      </Box>
-    </Container>
+          <Report />
+        </Paper>
+      </Container>
+    </Box>
   );
 }

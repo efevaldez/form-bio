@@ -10,9 +10,9 @@ import FormControl from "@mui/material/FormControl";
 import FormHelperText from "@mui/material/FormHelperText";
 import Button from "@mui/material/Button";
 import Alert from "@mui/material/Alert";
-import { Paper, Typography } from "@mui/material";
 import { updateUser } from "@/server/actions/updateUser/updateUser";
-import Logout from "@/components/Logout";
+import AdminFormLayout from "@/components/AdminFormLayout";
+import { SITES } from "@/utils/const";
 
 interface User {
  // id: number;
@@ -20,15 +20,18 @@ interface User {
   file: string;
   dni: string;
   supervisor: string;
+  supervisor2?: string | number | null;
   site: string;
   email?: string;
 }
 export default function EditUserForm({
   user,
   supervisorOptions = [],
+  showSupervisor2 = false,
 }: {
   user: User;
   supervisorOptions: { value: string; label: string }[];
+  showSupervisor2?: boolean;
 }) {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -37,11 +40,12 @@ export default function EditUserForm({
     name: '',
     file: '',
     site: '',
-    supervisor: ''
+    supervisor: '',
+    supervisor2: ''
   });
 
   const validateFields = (formData: FormData) => {
-    const errors = { name: '', file: '', site: '', supervisor: '' };
+    const errors = { name: '', file: '', site: '', supervisor: '', supervisor2: '' };
     let hasError = false;
 
     const name = (formData.get('name') as string || '').trim();
@@ -69,6 +73,12 @@ export default function EditUserForm({
       hasError = true;
     }
 
+    const supervisor2 = formData.get('supervisor2') as string || '';
+    if (supervisor2 && String(supervisor2) === String(supervisor)) {
+      errors.supervisor2 = 'Debe ser distinto del supervisor/a principal';
+      hasError = true;
+    }
+
     return { hasError, errors };
   };
 
@@ -81,7 +91,7 @@ export default function EditUserForm({
       return;
     }
 
-    setFieldErrors({ name: '',  site: '', file: '', supervisor: '' });
+    setFieldErrors({ name: '',  site: '', file: '', supervisor: '', supervisor2: '' });
     setError(null);
     setLoading(true);
     try {
@@ -99,36 +109,7 @@ export default function EditUserForm({
   }
 
   return (
-    <>
-      <Box 
-        sx={{ 
-          display: "flex", 
-          flexDirection: { xs: "column", sm: "row" },
-          justifyContent: { xs: "flex-start", sm: "space-between" },
-          alignItems: { xs: "flex-start", sm: "center" },
-          gap: { xs: 1, sm: 2 },
-          padding: { xs: "1rem", sm: "1.25rem", md: "1.5rem" },
-          maxWidth: 900,                  
-          mx: "auto"                      
-        }}
-      >
-        <Typography variant="h4" component="h1" sx={{ fontSize: { xs: "1.5rem", sm: "2rem" } }}>
-          Editar usuario
-        </Typography>
-        <Logout />
-      </Box>
-      <Paper
-        elevation={3}
-        sx={{
-          p: { xs: 2, sm: 3, md: 4 },
-          mt: { xs: 4, sm: 6, md: 8 },
-          mx: "auto",
-          maxWidth: { xs: "95%", sm: 550 },
-          marginLeft: "auto",
-          marginRight: "auto",
-          borderRadius: '16px'
-        }}
-      >
+    <AdminFormLayout title="Editar usuario" subtitle={`${user.name} · Legajo ${user.file}`}>
         <Box
           component="form"
           onSubmit={handleSubmit}
@@ -157,14 +138,21 @@ export default function EditUserForm({
           /> 
           <TextField name="dni" label="DNI" defaultValue={user.dni} required fullWidth />
           <TextField
+            select
             name="site"
             label="Site"
-            defaultValue={user.site}
+            defaultValue={String(user.site ?? "")}
             required
             error={Boolean(fieldErrors.site)}
             helperText={fieldErrors.site}
             fullWidth
-          />
+          >
+            {SITES.map((s) => (
+              <MenuItem key={s.value} value={s.value}>
+                {s.label}
+              </MenuItem>
+            ))}
+          </TextField>
           <TextField
             name="email"
             label="Correo para notificaciones (opcional)"
@@ -185,11 +173,27 @@ export default function EditUserForm({
             {fieldErrors.supervisor && <FormHelperText>{fieldErrors.supervisor}</FormHelperText>}
           </FormControl>
 
-          <Button type="submit" variant="contained" disabled={loading} fullWidth>
+          {showSupervisor2 && <TextField
+            select
+            name="supervisor2"
+            label="Segundo supervisor/a (opcional)"
+            defaultValue={user.supervisor2 != null ? String(user.supervisor2) : ""}
+            error={Boolean(fieldErrors.supervisor2)}
+            helperText={fieldErrors.supervisor2 || "También recibe los avisos de ausencia."}
+            fullWidth
+          >
+            <MenuItem value="">Ninguno</MenuItem>
+            {supervisorOptions.map((opt) => (
+              <MenuItem key={opt.value} value={String(opt.value)}>
+                {opt.label}
+              </MenuItem>
+            ))}
+          </TextField>}
+
+          <Button type="submit" variant="contained" size="large" disabled={loading} fullWidth sx={{ mt: 1, fontWeight: 600 }}>
             {loading ? "Guardando..." : "Guardar cambios"}
           </Button>
         </Box>
-      </Paper>
-    </>
+    </AdminFormLayout>
   );
 }

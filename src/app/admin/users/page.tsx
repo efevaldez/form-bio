@@ -1,89 +1,79 @@
-// esto sería el dashboard de todos los usuarios
-
 import { sql } from "@vercel/postgres";
-import { getServerSession } from "next-auth";
-import { redirect } from "next/navigation";
-import { loginAuth } from "@/pages/api/auth/[...nextauth]";
-import { Box, Button, Container } from "@mui/material";
+import { requireAdmin } from "@/server/session";
+import { hasSupervisor2 } from "@/server/schema";
+import { Box, Button, Container, Typography } from "@mui/material";
+import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import Searchbar, { type User } from "@/components/Searchbar";
-import Logout from "@/components/Logout";
 import Link from "next/link";
 
 export default async function AdminUsersPage({ searchParams }: { searchParams: Promise<{ search?: string }> }) {
-
-  const session = await getServerSession(loginAuth);
-
-  if (!session) {
-    redirect("/login");
-  }
+  await requireAdmin();
 
   const { search = '' } = await searchParams;
 
-  let query;
+  const pattern = search ? `%${search}%` : null;
 
-  if (search) {
-    query = sql`
-      select
-       usr.*,
-     sup.name as supervisorName,
-      sup.email as supervisorEmail
-      from "Users" usr 
-      left join "Users" sup 
-      on usr.supervisor=sup.file 
-      where usr.name ilike ${'%' + search + '%'} or usr.file::text ilike ${'%' + search + '%'} or sup.name ilike ${'%' + search + '%'}
-      order by usr.name asc
-    `;
-  } else {
-    query = sql`
-      select
-       usr.*,
-     sup.name as supervisorName,
-      sup.email as supervisorEmail
-      from "Users" usr 
-      left join "Users" sup 
-      on usr.supervisor=sup.file 
-      order by usr.name asc
-    `;
-  }
-
-  const result = await query;
+  const result = (await hasSupervisor2())
+    ? await sql`
+        select
+          usr.file, usr.name, usr.email, usr.supervisor, usr.site,
+          sup.name as supervisorName,
+          sup.email as supervisorEmail,
+          sup2.name as supervisor2Name
+        from "Users" usr
+        left join "Users" sup on usr.supervisor = sup.file
+        left join "Users" sup2 on usr.supervisor2 = sup2.file
+        where ${pattern}::text is null
+           or usr.name ilike ${pattern}
+           or usr.file::text ilike ${pattern}
+           or sup.name ilike ${pattern}
+           or sup2.name ilike ${pattern}
+        order by usr.name asc
+      `
+    : await sql`
+        select
+          usr.file, usr.name, usr.email, usr.supervisor, usr.site,
+          sup.name as supervisorName,
+          sup.email as supervisorEmail
+        from "Users" usr
+        left join "Users" sup on usr.supervisor = sup.file
+        where ${pattern}::text is null
+           or usr.name ilike ${pattern}
+           or usr.file::text ilike ${pattern}
+           or sup.name ilike ${pattern}
+        order by usr.name asc
+      `;
   const users = result.rows as User[];
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 1.5, sm: 2, md: 2.5, lg: 3 }, px: { xs: 1, sm: 2 } }}>
+    <Container maxWidth="lg" sx={{ py: { xs: 3, sm: 4 }, px: { xs: 2, sm: 3 } }}>
       <Box
-        component="header"
         sx={{
           display: "flex",
           flexDirection: { xs: "column", sm: "row" },
-          justifyContent: { xs: "flex-start", sm: "space-between" },
-          alignItems: { xs: "flex-start", sm: "center" },
-          gap: { xs: 1, sm: 2 },
-          mb: { xs: 2, sm: 3 },
-          flexWrap: "wrap"
+          justifyContent: "space-between",
+          alignItems: { xs: "stretch", sm: "flex-end" },
+          gap: 2,
+          mb: 3,
         }}
       >
-        <h1 style={{ margin: 0, fontSize: "clamp(1.25rem, 5vw, 2rem)" }}>Nómina activa Biosidus</h1>
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 1,
-            ml: { xs: 0, sm: "auto" },
-            flexWrap: "wrap"
-          }}
-        >
-          <Link href="/admin/users/newUser" style={{ textDecoration: "none" }}>
-            <Button variant="contained" color="primary">
-              Crear usuario
-            </Button>
-          </Link>
-          <Logout />
+        <Box>
+          <Typography component="h1" variant="h4">
+            Nómina activa
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {users.length} {users.length === 1 ? "colaborador/a" : "colaboradores"}
+            {search ? ` encontrados para “${search}”` : ""}
+          </Typography>
         </Box>
+        <Link href="/admin/users/newUser" style={{ textDecoration: "none" }}>
+          <Button variant="contained" startIcon={<PersonAddIcon />} fullWidth sx={{ fontWeight: 600 }}>
+            Crear usuario
+          </Button>
+        </Link>
       </Box>
-      <Box>
-        <Searchbar users={users} initialSearch={search} />
-      </Box>
+
+      <Searchbar users={users} initialSearch={search} />
     </Container>
   );
 }

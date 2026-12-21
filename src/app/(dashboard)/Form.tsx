@@ -3,37 +3,48 @@
 import BasicSelect from "@/components/Select";
 import { submitExcuse } from "@/server/controllers/excuseController";
 import { excuse } from "@/utils/const";
-import { Button, Grid, useMediaQuery, useTheme } from "@mui/material";
+import { Button, Stack } from "@mui/material";
 import { useState } from "react";
 import Snackbar, { SnackbarCloseReason } from '@mui/material/Snackbar';
 import Alert from '@mui/material/Alert';
 import Daypicker from "@/components/Daypicker";
-import { Dayjs } from "dayjs";
+import dayjs, { Dayjs } from "dayjs";
+import SickIcon from "@mui/icons-material/Sick";
+import FamilyRestroomIcon from "@mui/icons-material/FamilyRestroom";
+import ThunderstormIcon from "@mui/icons-material/Thunderstorm";
+import LocalPoliceIcon from "@mui/icons-material/LocalPolice";
+import CarCrashIcon from "@mui/icons-material/CarCrash";
+import HouseIcon from "@mui/icons-material/House";
+import LocalFloristIcon from "@mui/icons-material/LocalFlorist";
+import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
+import SendIcon from "@mui/icons-material/Send";
+
+const excuseIcons: Record<string, React.ReactNode> = {
+  [excuse.ENFERMEDAD]: <SickIcon fontSize="small" />,
+  [excuse.ENFERMEDAD_DE_FAMILIAR]: <FamilyRestroomIcon fontSize="small" />,
+  [excuse.CLIMA]: <ThunderstormIcon fontSize="small" />,
+  [excuse.ROBO_O_HURTO]: <LocalPoliceIcon fontSize="small" />,
+  [excuse.ACCIDENTE]: <CarCrashIcon fontSize="small" />,
+  [excuse.SINIESTRO_EN_VIVIENDA]: <HouseIcon fontSize="small" />,
+  [excuse.FALLECIMIENTO]: <LocalFloristIcon fontSize="small" />,
+  [excuse.OTROS]: <MoreHorizIcon fontSize="small" />,
+};
+
+const excusesOptions = Object.values(excuse).map((value) => ({
+  value,
+  label: value,
+  icon: excuseIcons[value],
+}));
 
 const Report = () => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-
-  const excusesOptions = Object.values(excuse).map((value) => ({
-    value,
-    label: value,
-  }));
-
-  //excuses
   const [selectedExcuse, setSelectedExcuse] = useState("");
-
+  const [date, setDate] = useState<Dayjs | null>(() => dayjs());
 
   const [loading, setLoading] = useState(false);
 
   const [open, setOpen] = useState(false);
   const [alertMessage, setAlertMessage] = useState('');
   const [alertSeverity, setAlertSeverity] = useState<'success' | 'error'>('success');
-
-  
-
-  //Daypicker
-  const [date, setDate] = useState<Dayjs | null>(null);
-
 
   const [fieldErrors, setFieldErrors] = useState({ selectedExcuse: '', date: '' });
 
@@ -46,14 +57,13 @@ const Report = () => {
       hasError = true;
     }
 
-    if (!date) {
+    if (!date || !date.isValid()) {
       errors.date = 'Seleccioná una fecha';
       hasError = true;
     }
 
     return { hasError, errors };
   };
-
 
   const handleSubmit = async () => {
     const { hasError, errors } = validateFields();
@@ -73,21 +83,20 @@ const Report = () => {
     formData.append("selectedExcuse", selectedExcuse);
     formData.append('date', date ? date.format('DD-MM-YYYY') : '');
 
-    const result = await submitExcuse(formData);
-    if (result.success) {
-      setAlertSeverity('success');
-    } else {
-      setAlertSeverity('error')
-    }
-    setAlertMessage(result.message)
-    setLoading(false);
-    setOpen(true);
-
-    if(result.success){
-      setSelectedExcuse('');
-      setDate(null);
-    }else{
-      setAlertSeverity('error')
+    try {
+      const result = await submitExcuse(formData);
+      setAlertSeverity(result.success ? 'success' : 'error');
+      setAlertMessage(result.message);
+      if (result.success) {
+        setSelectedExcuse('');
+        setDate(dayjs());
+      }
+    } catch {
+      setAlertSeverity('error');
+      setAlertMessage('No se pudo enviar el reporte. Revisá tu conexión e intentá de nuevo.');
+    } finally {
+      setLoading(false);
+      setOpen(true);
     }
   }
 
@@ -103,9 +112,10 @@ const Report = () => {
   };
 
   return (
-    <Grid container flexDirection={"column"} gap={{ xs: 1.5, sm: 2 }} sx={{ maxWidth: '100%' }}>
+    <Stack spacing={2.5}>
       <BasicSelect
-        label="Motivos"
+        id="motivo"
+        label="Motivo de la ausencia"
         options={excusesOptions}
         value={selectedExcuse}
         onChange={setSelectedExcuse}
@@ -122,9 +132,12 @@ const Report = () => {
 
       <Button
         variant="contained"
+        size="large"
         disabled={loading}
         onClick={() => handleSubmit()}
-        fullWidth={isMobile}
+        endIcon={<SendIcon />}
+        fullWidth
+        sx={{ py: 1.5, fontWeight: 600, fontSize: "1rem" }}
       >
         {loading ? 'Enviando...' : 'Enviar'}
       </Button>
@@ -133,20 +146,29 @@ const Report = () => {
         open={open}
         onClose={handleClose}
         anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+        sx={{ top: { xs: 16, sm: 24 } }}
       >
         <Alert
           onClose={handleClose}
           severity={alertSeverity}
           variant="filled"
-          sx={{ width: '100%',
+          sx={{
+            width: '100%',
+            maxWidth: 520,
             whiteSpace: 'pre-line',
-            textAlign: 'center'
-           }}
+            textAlign: 'left',
+            fontSize: '1rem',
+            lineHeight: 1.5,
+            py: 1.5,
+            borderRadius: 3,
+            boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
+            '& .MuiAlert-icon': { fontSize: 28 },
+          }}
         >
           {alertMessage}
         </Alert>
       </Snackbar>
-    </Grid>
+    </Stack>
   );
 };
 

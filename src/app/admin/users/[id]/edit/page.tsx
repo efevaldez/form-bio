@@ -1,6 +1,8 @@
 import { sql } from "@vercel/postgres";
 import EditUserForm from "./editUserForm";
-import { Container, Box } from "@mui/material";
+import { notFound } from "next/navigation";
+import { requireAdmin } from "@/server/session";
+import { hasSupervisor2 } from "@/server/schema";
 
 
 interface User {
@@ -13,7 +15,8 @@ interface User {
   email?: string;
 }
 export default async function EditUserPage({ params }: { params: { id: string } }) {
-    const { id } = await params;
+  await requireAdmin();
+  const { id } = await params;
   const { rows } = await sql`SELECT * FROM "Users" WHERE file = ${id}`;
   const user = rows[0] as User;
 
@@ -23,11 +26,9 @@ export default async function EditUserPage({ params }: { params: { id: string } 
     label: s.name,
   }));
 
+  if (!user) notFound();
+
   return (
-    <Container maxWidth="sm">
-      <Box sx={{ py: { xs: 1.5, sm: 2, md: 2.5, lg: 3 }, px: { xs: 1, sm: 2 } }}>
-        <EditUserForm user={user} supervisorOptions={supervisorOptions} />
-      </Box>
-    </Container>
+    <EditUserForm user={user} supervisorOptions={supervisorOptions} showSupervisor2={await hasSupervisor2()} />
   );
 }

@@ -2,20 +2,20 @@
 import { loginAction } from "../../server/actions/loginAction/loginAction";
 import { useRouter } from "next/navigation";
 import React, { useActionState } from "react";
-import { Alert, Box, Snackbar, TextField } from "@mui/material";
+import Image from "next/image";
+import { Alert, Box, Divider, Snackbar, TextField, Typography } from "@mui/material";
+import MicrosoftIcon from "@mui/icons-material/Microsoft";
 import Button from "@mui/material/Button";
 import { signIn } from "next-auth/react";
 
 export type LoginState = {
   ok: boolean;
   message: string;
-  hash: string;
   name: string | null;
 };
 const initialState: LoginState = {
   ok: false,
   message: "",
-  hash: "",
   name: null,
 };
 
@@ -37,10 +37,9 @@ const Login = () => {
   const [dni, setDni] = React.useState("");
   const [file, setFile] = React.useState("");
 
+  // La cookie de sesión la crea el servidor en loginAction.
   React.useEffect(() => {
-    console.log("state actual:", state);
     if (state.ok && state.name) {
-      document.cookie = `hash=${state.hash}`;
       router.push(`/`);
     }
   }, [state.ok, state.name, router]);
@@ -68,8 +67,9 @@ const Login = () => {
       sx={{
     width: { xs: "90%", sm: 360 },
     p: 4,
-    borderRadius: 2,
-    backgroundColor: "rgba(255, 255, 255, 0.75)",
+    borderRadius: 4,
+    backgroundColor: "rgba(255, 255, 255, 0.88)",
+    backdropFilter: "blur(6px)",
     boxShadow: 6,
   }}
     >
@@ -80,12 +80,20 @@ const Login = () => {
     mb: 2,
   }}
 >
-      <img
+      <Image
       src="/bio_sidus_logo__1_-removebg-preview.png"
-      alt="Logo"
-      style={{ height: 100, width: 100 }}
+      alt="Biosidus"
+      width={88}
+      height={88}
+      priority
     />
     </Box>
+      <Typography component="h1" variant="h5" sx={{ textAlign: "center", fontWeight: 700, mt: -1 }}>
+        Reporte de ausencias
+      </Typography>
+      <Typography variant="body2" sx={{ textAlign: "center", color: "text.secondary", mb: 1 }}>
+        Ingresá con tu DNI y número de legajo
+      </Typography>
       <TextField
         label="DNI"
         name="dni"
@@ -118,11 +126,13 @@ const Login = () => {
         error={!state.ok && !!state.message}
       />
 
-      <Button variant="contained" type="submit" disabled={state.ok}>
+      <Button variant="contained" type="submit" size="large" disabled={state.ok} sx={{ fontWeight: 600, py: 1.25 }}>
         Ingresar
       </Button>
 
-      <Button variant="contained" type="button"  onClick={() =>{
+      <Divider sx={{ my: 0.5, fontSize: 13, color: "text.secondary" }}>Administradores</Divider>
+
+      <Button variant="outlined" color="secondary" type="button" startIcon={<MicrosoftIcon />} onClick={() =>{
          signIn("azure-ad", {callbackUrl:"/admin/users", redirect: true}, {prompt: "none"})}} >
         Ingresar con Outlook
       </Button>

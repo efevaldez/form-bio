@@ -2,6 +2,7 @@
 
 import { LoginState } from "@/app/login/Form";
 import { getUserByFileAndDni } from "@/server/queries/users";
+import { startEmployeeSession } from "@/server/session";
 
 export async function loginAction(
   _state: LoginState,
@@ -14,7 +15,7 @@ export async function loginAction(
   const file = fileInput.replace(/\D/g, "");
 
   if (!dni || !file) {
-    return { ok: false, message: "Datos incorrectos", name: null, hash: "" };
+    return { ok: false, message: "Datos incorrectos", name: null };
   }
 
   const user = await getUserByFileAndDni(file, dni);
@@ -24,14 +25,14 @@ export async function loginAction(
       ok: false,
       message: "El DNI y el legajo no coinciden",
       name: null,
-      hash: "",
     };
   }
+
+  await startEmployeeSession(file);
 
   return {
     ok: true,
     name: user.name,
-    hash: file,
     message: "",
   };
 }

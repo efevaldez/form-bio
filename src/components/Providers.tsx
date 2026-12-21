@@ -37,22 +37,31 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       },
     },
     typography: {
-      fontFamily: `"Inter", sans-serif`,
+      fontFamily: `var(--font-open-sans), "Open Sans", Arial, sans-serif`,
       h1: {
+        fontFamily: `var(--font-open-sans), "Open Sans", Arial, sans-serif`,
         fontSize: "clamp(1.5rem, 5vw, 2.5rem)",
-        fontWeight: 600,
+        fontWeight: 700,
       },
       h2: {
+        fontFamily: `var(--font-open-sans), "Open Sans", Arial, sans-serif`,
         fontSize: "clamp(1.25rem, 4vw, 2rem)",
-        fontWeight: 600,
+        fontWeight: 700,
       },
       h3: {
+        fontFamily: `var(--font-open-sans), "Open Sans", Arial, sans-serif`,
         fontSize: "clamp(1.1rem, 3vw, 1.75rem)",
         fontWeight: 600,
       },
       h4: {
-        fontSize: "clamp(1rem, 3vw, 1.5rem)",
-        fontWeight: 600,
+        fontFamily: `var(--font-open-sans), "Open Sans", Arial, sans-serif`,
+        fontSize: "clamp(1.25rem, 3vw, 1.6rem)",
+        fontWeight: 700,
+        letterSpacing: "-0.01em",
+      },
+      h5: {
+        fontFamily: `var(--font-open-sans), "Open Sans", Arial, sans-serif`,
+        fontWeight: 700,
       },
       body1: {
         fontSize: "clamp(0.875rem, 2vw, 1rem)",
@@ -61,6 +70,8 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         fontSize: "clamp(0.8125rem, 1.5vw, 0.875rem)",
       },
       button: {
+        fontFamily: `var(--font-open-sans), "Open Sans", Arial, sans-serif`,
+        fontWeight: 600,
         textTransform: "none",
         fontSize: "clamp(0.875rem, 1vw, 1rem)",
       },

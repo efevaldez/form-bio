@@ -11,14 +11,16 @@ import FormHelperText from "@mui/material/FormHelperText";
 import Button from "@mui/material/Button";
 import Alert from "@mui/material/Alert";
 import { createUser } from "@/server/actions/createUser/createUser";
-import { Paper, Typography } from "@mui/material";
-import Logout from "@/components/Logout";
+import AdminFormLayout from "@/components/AdminFormLayout";
+import { SITES } from "@/utils/const";
 
 
 export default function UserForm({
   supervisorOptions= [],
+  showSupervisor2 = false,
 }: {
   supervisorOptions: { value: string; label: string }[];
+  showSupervisor2?: boolean;
 }) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -28,7 +30,8 @@ export default function UserForm({
     file: '',
     dni: '',
     site: '',
-    supervisor: ''
+    supervisor: '',
+    supervisor2: ''
   });
   const [formData, setFormData] = useState({
     name: '',
@@ -36,7 +39,8 @@ export default function UserForm({
     dni: '',
     site: '',
     email: '',
-    supervisor: ''
+    supervisor: '',
+    supervisor2: ''
   });
 
   const formatFile = (value: string) => value.replace(/\D/g, "").slice(0, 4);
@@ -48,7 +52,7 @@ export default function UserForm({
   };
 
   const validateFields = () => {
-    const errors = { name: '', file: '', dni: '', site: '', supervisor: '' };
+    const errors = { name: '', file: '', dni: '', site: '', supervisor: '', supervisor2: '' };
     let hasError = false;
 
     if (!formData.name.trim()) {
@@ -76,6 +80,11 @@ export default function UserForm({
       hasError = true;
     }
 
+    if (formData.supervisor2 && formData.supervisor2 === formData.supervisor) {
+      errors.supervisor2 = 'Debe ser distinto del supervisor/a principal';
+      hasError = true;
+    }
+
     return { hasError, errors };
   };
 
@@ -87,7 +96,7 @@ export default function UserForm({
       return;
     }
 
-    setFieldErrors({ name: '', file: '', dni: '', site: '', supervisor: '' });
+    setFieldErrors({ name: '', file: '', dni: '', site: '', supervisor: '', supervisor2: '' });
     setError(null);
     setLoading(true);
     try {
@@ -100,6 +109,7 @@ export default function UserForm({
         fd.append('email', formData.email.trim());
       }
       fd.append('supervisor', formData.supervisor);
+      fd.append('supervisor2', formData.supervisor2);
       await createUser(fd);
       setSuccess(true);
       setTimeout(() => {window.location.assign("/admin/users")}, 1500);
@@ -113,35 +123,7 @@ export default function UserForm({
   }
 
   return (
-    <>
-    <Box 
-        sx={{ 
-          display: "flex", 
-          flexDirection: { xs: "column", sm: "row" },
-          justifyContent: { xs: "flex-start", sm: "space-between" },
-          alignItems: { xs: "flex-start", sm: "center" },
-          gap: { xs: 1, sm: 2 },
-          padding: { xs: "1rem", sm: "1.25rem", md: "1.5rem" },
-          maxWidth: 900,                  
-          mx: "auto"                      
-        }}
-      >
-     <Typography variant="h4" component="h1" sx={{ fontSize: { xs: "1.5rem", sm: "2rem" } }}>
-        Crear nuevo usuario
-      </Typography>
-      <Logout />
-      </Box>
-    <Paper
-    elevation={3}
-    sx={{
-      p: { xs: 2, sm: 3, md: 4 },
-      mt: { xs: 4, sm: 6, md: 8 },
-      mx: "auto",
-      maxWidth: { xs: "95%", sm: 550 },
-      marginLeft: "auto",
-      marginRight: "auto",
-      borderRadius: '16px'
-    }}>
+    <AdminFormLayout title="Crear nuevo usuario" subtitle="Completá los datos del colaborador/a.">
     <Box
       component="form"
       onSubmit={handleSubmit}
@@ -195,6 +177,7 @@ export default function UserForm({
         }}
       />
       <TextField
+        select
         name="site"
         label="Site"
         value={formData.site}
@@ -203,7 +186,13 @@ export default function UserForm({
         error={Boolean(fieldErrors.site)}
         helperText={fieldErrors.site}
         fullWidth
-      />
+      >
+        {SITES.map((s) => (
+          <MenuItem key={s.value} value={s.value}>
+            {s.label}
+          </MenuItem>
+        ))}
+      </TextField>
 
       <TextField
         name="email"
@@ -235,11 +224,28 @@ export default function UserForm({
         {fieldErrors.supervisor && <FormHelperText>{fieldErrors.supervisor}</FormHelperText>}
       </FormControl>
 
-      <Button type="submit" variant="contained" disabled={loading} fullWidth>
-        {loading ? "Creando..." : "Crear"}
+      {showSupervisor2 && <TextField
+        select
+        name="supervisor2"
+        label="Segundo supervisor/a (opcional)"
+        value={formData.supervisor2}
+        onChange={(e) => setFormData(prev => ({ ...prev, supervisor2: e.target.value }))}
+        error={Boolean(fieldErrors.supervisor2)}
+        helperText={fieldErrors.supervisor2 || "También recibe los avisos de ausencia."}
+        fullWidth
+      >
+        <MenuItem value="">Ninguno</MenuItem>
+        {supervisorOptions.map((opt) => (
+          <MenuItem key={opt.value} value={opt.value}>
+            {opt.label}
+          </MenuItem>
+        ))}
+      </TextField>}
+
+      <Button type="submit" variant="contained" size="large" disabled={loading} fullWidth sx={{ mt: 1, fontWeight: 600 }}>
+        {loading ? "Creando..." : "Crear usuario"}
       </Button>
     </Box>
-    </Paper>
-    </>
+    </AdminFormLayout>
   );
 }

@@ -2,8 +2,11 @@
 
 import { sql } from "@vercel/postgres";
 import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/server/session";
 
 export async function deleteUser(file: string) {
+  await requireAdmin();
+
   try {
     const supervisorCountResult = await sql`
       SELECT COUNT(*) AS count
