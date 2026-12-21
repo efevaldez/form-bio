@@ -8,7 +8,7 @@ export const adminList = [
   "v.rocchetti@biosidus.com.ar",
   "d.tricoli@biosidus.com.ar",
   "f.valdez@biosidus.com.ar",
-  "mde@biosidus.com.ar",
+  "c.sierra@biosidus.com.ar",
 ];
 
 export const loginAuth= {
